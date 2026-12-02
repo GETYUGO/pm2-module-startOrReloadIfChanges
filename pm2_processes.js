@@ -1,6 +1,6 @@
 /**
  * Builds the PM2 process helpers on top of a pm2 API object (injected so it can be mocked).
- * @param {object} pm2 pm2 module (connect, start, restart, stop, delete)
+ * @param {object} pm2 pm2 module (connect, start, restart, stop, delete, reset)
  * @param {{log: Function}} logger
  */
 const createPM2Processes = (pm2, logger = console) => {
@@ -16,6 +16,11 @@ const createPM2Processes = (pm2, logger = console) => {
   const restart = (name) => promisify(pm2.restart, name, { updateEnv: true });
   const stop = (name) => promisify(pm2.stop, name);
   const kill = (name) => promisify(pm2.delete, name);
+  const reset = (name) => promisify(pm2.reset, name);
+
+  // A deploy restart must not count as a crash: reset failures are only logged.
+  const resetRestartCounter = (name) => reset(name)
+    .catch((err) => logger.log('Failed to reset the restart counter of', name, err));
 
   /** Reloads changed services in place. */
   const managePM2Processes = async (toRestart, toStop, toStart, cwd = undefined) => {
@@ -24,6 +29,7 @@ const createPM2Processes = (pm2, logger = console) => {
     }
     for (const arg of toRestart) {
       await restart(arg.name);
+      await resetRestartCounter(arg.name);
     }
     for (const arg of toStart) {
       await start(arg, cwd);
@@ -56,6 +62,7 @@ const createPM2Processes = (pm2, logger = console) => {
     restart,
     stop,
     kill,
+    reset,
     managePM2Processes,
     removeAndStartServices,
   };
