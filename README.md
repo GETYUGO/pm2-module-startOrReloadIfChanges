@@ -20,6 +20,8 @@ pm2 install .
 pm2 trigger startOrReloadIfChanges reloads "{ "appPath": [directory_base_path], "allowSingleton": true/false }"
 ```
 
+Each service reloaded in place gets its pm2 restart counter reset (`pm2 reset <name>`), so the counter only shows the crashes since the last reload. A reset failure is logged and does not stop the action.
+
 ### Refresh checksums:
 
 ```bash
