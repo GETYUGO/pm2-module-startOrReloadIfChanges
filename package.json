@@ -1,6 +1,6 @@
 {
   "name": "startOrReloadIfChanges",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "PM2 Module for restart proccesses that have changed",
   "main": "app.js",
   "dependencies": {
